@@ -11,7 +11,12 @@ on:
     - cron: "7 0 * * *"
     - cron: "37 0 * * *"
     - cron: "7 1 * * *"
-  workflow_dispatch: {}   # lets you run it by hand from the Actions tab
+  workflow_dispatch:      # lets you run it by hand from the Actions tab
+    inputs:
+      thu:
+        description: "Gửi thử: nếu hôm nay không có gì cần nhắc, gửi email của lần nhắc kế tiếp (ghi [Thử])"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # commit latest.json (last email) and state/daily_done.json
@@ -52,6 +57,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
           TIMEZONE: "Asia/Ho_Chi_Minh"
+          TEST_SEND: ${{ github.event_name == 'workflow_dispatch' && inputs.thu || 'false' }}
           # Optional: add these as repository Variables to change them.
           DAYS_BEFORE: ${{ vars.DAYS_BEFORE }}
           MAJOR_DAYS_BEFORE: ${{ vars.MAJOR_DAYS_BEFORE }}

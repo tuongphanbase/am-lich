@@ -136,6 +136,29 @@ class Generate(InTempDir):
         with open("latest.json", encoding="utf-8") as f:
             self.assertEqual(json.load(f)["subject"], "Ngày mai: Rằm tháng Chạp")
 
+    def test_test_send_drafts_next_reminder_and_keeps_the_day_open(self):
+        fixed = date(2026, 12, 28)   # nothing due; next is 31/12 (Tết Dương lịch tomorrow)
+        with mock.patch.object(E, "today_vn", return_value=fixed), mock.patch.dict(os.environ, {"TEST_SEND": "true"}), \
+                mock.patch("sys.stdout"):
+            E.cmd_generate()
+        with open(os.path.join("email", "subject.txt"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "[Thử, nhắc của ngày 31/12] Ngày mai: Tết Dương lịch")
+        self.assertFalse(os.path.exists(os.path.join("state", "daily_done.json")))
+        env = {"GMAIL_ADDRESS": "a@example.com", "GMAIL_APP_PASSWORD": "x", "AM_LICH_RECIPIENT": "b@example.com"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(E.botkit, "send_email") as send, \
+                mock.patch("sys.stdout"):
+            E.cmd_send()
+        self.assertTrue(send.called)
+        self.assertFalse(os.path.exists("latest.json"), "test email does not replace latest.json")
+        self.assertFalse(os.path.exists(os.path.join("state", "daily_done.json")))
+
+    def test_no_test_send_without_the_flag(self):
+        with mock.patch.object(E, "today_vn", return_value=date(2026, 12, 28)), mock.patch.dict(os.environ, {"TEST_SEND": ""}), \
+                mock.patch("sys.stdout"):
+            E.cmd_generate()
+        with open(os.path.join("email", "meta.json")) as f:
+            self.assertEqual(json.load(f), {"send": False})
+
 
 if __name__ == "__main__":
     unittest.main()

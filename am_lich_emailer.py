@@ -211,11 +211,30 @@ def generate(today, cfg, personal):
     return subject
 
 
+def generate_test(today, cfg, personal, horizon=60):
+    """Manual test run: draft the next reminder within `horizon` days, marked as a test."""
+    for i in range(1, horizon + 1):
+        day = today + timedelta(days=i)
+        subject = generate(day, cfg, personal)
+        if subject:
+            subject = f"[Thử, nhắc của ngày {day.day}/{day.month}] {subject}"
+            _write("subject.txt", subject)
+            _write("meta.json", json.dumps({"send": True, "test": True}))
+            return subject
+    return None
+
+
 def cmd_generate():
     today = today_vn()
     cfg = settings()
     print(f"am_lich_emailer.py version {SCRIPT_VERSION}, today {today} ({am_lich.lunar_text(today)})")
-    subject = generate(today, cfg, load_personal())
+    personal = load_personal()
+    subject = generate(today, cfg, personal)
+    if subject is None and os.environ.get("TEST_SEND", "").lower() in ("1", "true", "yes"):
+        subject = generate_test(today, cfg, personal)
+        if subject:
+            print(f"Test email (nothing due today): {subject}")
+            return
     if subject is None:
         print("Nothing coming up that needs a reminder - no email today.")
         botkit.mark_daily_done()
@@ -236,6 +255,8 @@ def cmd_send():
                              draft["text"], draft["html"], charset="utf-8")
     botkit.send_email(msg, sender, password)
     print("Sent!")
+    if draft["meta"].get("test"):
+        return   # a test email neither ends the day nor replaces latest.json
     botkit.mark_daily_done()
     botkit.save_json(LAST_EMAIL_FILE, {"subject": draft["subject"], "preview": draft["text"][:1500],
                                        "sent_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
