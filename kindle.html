@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch âm (Kindle)</title>
+<style>
+  body { margin: 0; padding: 10px; font-family: Georgia, serif; font-size: 20px; color: #000; background: #fff; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .today { font-size: 22px; margin: 0 0 10px; }
+  .nav { margin: 8px 0; }
+  .nav a { display: inline-block; padding: 8px 14px; border: 2px solid #000; color: #000; text-decoration: none; margin-right: 6px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { font-size: 16px; border-bottom: 2px solid #000; padding: 4px 0; }
+  td { border: 1px solid #000; height: 64px; vertical-align: top; padding: 3px; }
+  .s { font-size: 24px; font-weight: bold; display: block; }
+  .l { font-size: 15px; display: block; }
+  td.moon .l { font-weight: bold; text-decoration: underline; }
+  td.hol { background: #ddd; }
+  td.now { border: 4px solid #000; }
+  ul { padding-left: 22px; margin: 6px 0; }
+  li { margin: 4px 0; }
+  .sub { font-size: 17px; }
+</style>
+</head>
+<body>
+<h1 id="title">Lịch âm</h1>
+<p id="today" class="today"></p>
+<div class="nav" id="nav"></div>
+<table id="grid"></table>
+<h2>Sắp tới</h2>
+<ul id="up"></ul>
+<p class="sub"><a href="./">Bản đầy đủ</a></p>
+<script src="amlich.js"></script>
+<script src="kindle.js"></script>
+</body>
+</html>

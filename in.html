@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In lịch âm dương</title>
+<link rel="stylesheet" href="print.css">
+</head>
+<body>
+<div class="noprint controls">
+  <a href="./">← Về lịch</a>
+  <label>Năm <input id="year" type="number" min="1900" max="2100"></label>
+  <label>Tháng <select id="month"><option value="0">Cả năm (12 tháng)</option></select></label>
+  <button id="print" type="button">In</button>
+  <span class="hint">Cả năm vừa hai tờ A4 ngang, một tháng vừa một tờ.</span>
+</div>
+<div id="sheet"></div>
+<script src="amlich.js"></script>
+<script src="print.js"></script>
+</body>
+</html>

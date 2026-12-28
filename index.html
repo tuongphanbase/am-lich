@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch âm dương Việt Nam</title>
+<meta name="description" content="Lịch âm dương Việt Nam tính sẵn trong trình duyệt: rằm, mùng một, ngày lễ, tiết khí, can chi, đổi ngày âm dương, ngày giỗ.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Lịch âm dương</h1>
+    <p id="today" class="today"></p>
+  </div>
+  <nav class="links">
+    <a href="in.html">In lịch</a>
+    <a href="kindle.html">Bản cho Kindle</a>
+  </nav>
+</header>
+
+<main>
+  <section class="cal">
+    <div class="bar">
+      <button id="prev" type="button" aria-label="Tháng trước">‹</button>
+      <select id="month" aria-label="Tháng"></select>
+      <input id="year" type="number" min="1900" max="2100" aria-label="Năm">
+      <button id="next" type="button" aria-label="Tháng sau">›</button>
+      <button id="goToday" type="button">Hôm nay</button>
+    </div>
+    <p id="monthLunar" class="sub"></p>
+    <table class="grid" id="grid"></table>
+    <p class="legend">
+      <span class="dot moon"></span> Rằm, mùng một
+      <span class="dot holiday"></span> Ngày lễ
+      <span class="dot off"></span> Nghỉ lễ
+      <span class="dot personal"></span> Ngày riêng
+    </p>
+  </section>
+
+  <aside class="side">
+    <section id="detail" class="card"></section>
+
+    <section class="card">
+      <h2>Sắp tới</h2>
+      <ul id="upcoming" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Đổi ngày</h2>
+      <form id="toLunar" class="row">
+        <label>Dương lịch <input id="solarInput" type="date" required></label>
+        <button type="submit">Ra âm lịch</button>
+      </form>
+      <p id="toLunarOut" class="out"></p>
+      <form id="toSolar" class="row">
+        <label>Âm lịch
+          <input id="lDay" type="number" min="1" max="30" placeholder="ngày" required>
+          <input id="lMonth" type="number" min="1" max="12" placeholder="tháng" required>
+          <input id="lYear" type="number" min="1900" max="2100" placeholder="năm" required>
+        </label>
+        <label class="check"><input id="lLeap" type="checkbox"> tháng nhuận</label>
+        <button type="submit">Ra dương lịch</button>
+      </form>
+      <p id="toSolarOut" class="out"></p>
+    </section>
+
+    <section class="card">
+      <h2>Ngày giỗ, ngày riêng</h2>
+      <p class="sub">Tính theo âm lịch, lặp lại mỗi năm. Chỉ lưu trong trình duyệt này.</p>
+      <form id="personalForm" class="row">
+        <input id="pName" type="text" placeholder="Tên, ví dụ Giỗ ông nội" required maxlength="60">
+        <input id="pDay" type="number" min="1" max="30" placeholder="ngày" required>
+        <input id="pMonth" type="number" min="1" max="12" placeholder="tháng" required>
+        <button type="submit">Thêm</button>
+      </form>
+      <ul id="personalList" class="list"></ul>
+      <details>
+        <summary>Cho bot email</summary>
+        <p class="sub">Chép đoạn này vào file ngay-rieng.json trong repo để email báo cả những ngày này.</p>
+        <pre id="personalJson"></pre>
+      </details>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  Tính tại chỗ theo thuật toán âm lịch của Hồ Ngọc Đức, giờ Việt Nam (UTC+7), năm 1900 đến 2100.
+</footer>
+<script src="amlich.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

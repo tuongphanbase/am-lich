@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths: ["**.py", "**.js", "**.html", "requirements.txt", "tests/**", "test/**", ".github/workflows/tests.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Python tests (bot, am_lich.py, botkit)
+        run: python -m unittest discover tests
+      # ubuntu-latest already has Node.js.
+      - name: JavaScript tests (amlich.js, pages)
+        run: node --test test/*.test.js

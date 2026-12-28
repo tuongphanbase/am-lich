@@ -1,0 +1,31 @@
+body { margin: 0; font: 12px/1.3 Georgia, "Times New Roman", serif; color: #000; background: #fff; }
+.controls { font: 15px system-ui, sans-serif; padding: .8rem 1rem; display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; border-bottom: 1px solid #ccc; }
+.controls input { width: 5rem; }
+.hint { color: #555; font-size: 13px; }
+#sheet { padding: 8mm; }
+h1 { font-size: 20px; margin: 0 0 4mm; text-align: center; }
+.year { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm 6mm; }
+.mon h2 { font-size: 13px; margin: 0 0 1mm; }
+.mon h2 small { font-weight: normal; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { font-size: 9px; font-weight: normal; border-bottom: 1px solid #000; }
+td { text-align: center; padding: 1px 0; vertical-align: top; }
+td .s { font-size: 12px; display: block; }
+td .l { font-size: 8px; display: block; color: #444; }
+td.sun .s, td.holiday .s { font-weight: bold; }
+td.moon .l { font-weight: bold; color: #000; }
+td.off { background: #e6e6e6; }
+.notes { font-size: 9px; margin-top: 1mm; columns: 1; }
+.one table td { height: 22mm; border: 1px solid #000; text-align: left; padding: 1.5mm; }
+.one td .s { font-size: 22px; }
+.one td .l { font-size: 11px; position: relative; }
+.one td .e { font-size: 9px; display: block; }
+.one th { font-size: 12px; padding: 1mm; }
+.one .notes { font-size: 11px; }
+@media print {
+  .noprint { display: none; }
+  #sheet { padding: 0; }
+  @page { size: A4 landscape; margin: 8mm; }
+  .year .mon { break-inside: avoid; }
+  .page-break { break-after: page; }
+}

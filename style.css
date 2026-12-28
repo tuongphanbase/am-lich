@@ -1,0 +1,69 @@
+:root {
+  --bg: #fbf8f2; --fg: #222; --muted: #6b6257; --line: #e3dccf; --card: #fff;
+  --red: #c0392b; --moon: #b7791f; --holiday: #c0392b; --personal: #2b6cb0; --sel: #fff3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1a18; --fg: #eee; --muted: #a59d92; --line: #3a3732; --card: #24221f;
+          --red: #ef6b5b; --moon: #e0a940; --holiday: #ef6b5b; --personal: #6aa7ec; --sel: #3a3122; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+a { color: var(--personal); }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .5rem 1rem; padding: 1rem 1.25rem .5rem; }
+.today { margin: .25rem 0 0; color: var(--muted); }
+.links a { margin-left: 1rem; }
+main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1.25rem; padding: 0 1.25rem 1rem; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+.bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.bar button, .bar select, .bar input, .row button, .row input { font: inherit; padding: .35rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+.bar input { width: 6rem; }
+button { cursor: pointer; }
+.sub { color: var(--muted); margin: .4rem 0; font-size: .95rem; }
+.grid { width: 100%; border-collapse: collapse; table-layout: fixed; background: var(--card); border: 1px solid var(--line); }
+.grid th { padding: .4rem 0; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); }
+.grid th.sun, .grid td.sun .s { color: var(--red); }
+.grid td { vertical-align: top; height: 5.2rem; padding: .3rem .35rem; border: 1px solid var(--line); position: relative; }
+.grid td.day { cursor: pointer; }
+.grid td.day:hover, .grid td.day:focus { outline: 2px solid var(--moon); outline-offset: -2px; }
+.grid .s { display: block; font-size: 1.35rem; font-weight: 600; }
+.grid .l { position: absolute; right: .35rem; top: .35rem; font-size: .85rem; color: var(--muted); }
+.grid .e { display: block; font-size: .72rem; line-height: 1.2; color: var(--holiday); overflow: hidden; max-height: 2.4em; }
+.grid td.moon .l { color: var(--moon); font-weight: 700; }
+.grid td.holiday .s { color: var(--holiday); }
+.grid td.personal .e { color: var(--personal); }
+.grid td.off { background: rgba(192, 57, 43, .07); }
+.grid td.today { box-shadow: inset 0 0 0 2px var(--holiday); }
+.grid td.sel { background: var(--sel); }
+.legend { color: var(--muted); font-size: .85rem; }
+.dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin: 0 .2rem 0 .8rem; vertical-align: middle; }
+.dot.moon { background: var(--moon); } .dot.holiday { background: var(--holiday); }
+.dot.off { background: rgba(192, 57, 43, .25); } .dot.personal { background: var(--personal); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; margin-bottom: 1rem; }
+.big { font-size: 1.15rem; font-weight: 600; margin: .2rem 0 .5rem; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; margin: .5rem 0 0; }
+dt { color: var(--muted); } dd { margin: 0; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { padding: .3rem 0 .3rem .6rem; border-left: 3px solid var(--line); margin: .25rem 0; }
+.list li.moon { border-color: var(--moon); } .list li.holiday { border-color: var(--holiday); }
+.list li.personal { border-color: var(--personal); }
+.list small { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .5rem 0; }
+.row input[type=number] { width: 4.6rem; }
+.row input[type=text] { flex: 1 1 12rem; }
+.check { font-size: .9rem; }
+.out { margin: .2rem 0 .8rem; font-weight: 600; }
+.del { border: 0; background: none; color: var(--muted); font-size: 1.1rem; }
+pre { background: var(--bg); padding: .5rem; overflow: auto; font-size: .8rem; }
+footer { color: var(--muted); font-size: .85rem; padding: 1rem 1.25rem 2rem; }
+
+/* In từ trang chính: chỉ in tờ lịch tháng. */
+@media print {
+  :root { --bg: #fff; --fg: #000; --card: #fff; --line: #999; --muted: #333; --red: #000; --moon: #000; --holiday: #000; --personal: #000; --sel: #fff; }
+  .links, .bar, .side, .legend, footer { display: none; }
+  main { display: block; padding: 0; }
+  .grid td { height: 6.5rem; }
+  .grid td.off { background: #eee; }
+  .grid td.today { box-shadow: none; }
+}
