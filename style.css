@@ -67,3 +67,10 @@ footer { color: var(--muted); font-size: .85rem; padding: 1rem 1.25rem 2rem; }
   .grid td.off { background: #eee; }
   .grid td.today { box-shadow: none; }
 }
+/* Phones: the lunar day sits under the solar day instead of over it, so two-digit days don't collide. */
+@media (max-width: 520px) {
+  .grid td { padding: .2rem .25rem; height: 4.6rem; }
+  .grid .s { font-size: 1.15rem; line-height: 1.2; }
+  .grid .l { position: static; display: block; font-size: .72rem; line-height: 1.1; }
+  .grid .e { font-size: .64rem; }
+}
