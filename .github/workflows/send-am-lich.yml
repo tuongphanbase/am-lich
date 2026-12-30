@@ -2,24 +2,22 @@ name: Send lunar calendar reminder
 
 on:
   schedule:
-    # From 23:07 UTC = 6:07 AM in Vietnam (UTC+7). GitHub starts scheduled
+    # From 22:07 UTC = 5:07 AM in Vietnam (UTC+7). GitHub starts scheduled
     # runs late or drops them, so several morning times are listed; the first
-    # run from 6:00 (Vietnam time) does the day's job and
+    # run from 5:00 (Vietnam time) does the day's job and
     # state/daily_done.json makes the rest of the day skip.
+    # Since 30/12/2026 no email of its own: the day's lunar date and reminders
+    # go to docs/digest.json, and emailer-dashboard's morning summary email
+    # (from 7:00) sends them.
+    - cron: "7 22 * * *"
+    - cron: "37 22 * * *"
     - cron: "7 23 * * *"
     - cron: "37 23 * * *"
     - cron: "7 0 * * *"
-    - cron: "37 0 * * *"
-    - cron: "7 1 * * *"
-  workflow_dispatch:      # lets you run it by hand from the Actions tab
-    inputs:
-      thu:
-        description: "Gửi thử: nếu hôm nay không có gì cần nhắc, gửi email của lần nhắc kế tiếp (ghi [Thử])"
-        type: boolean
-        default: false
+  workflow_dispatch: {}   # lets you run it by hand from the Actions tab (saves only, sends nothing)
 
 permissions:
-  contents: write   # commit latest.json (last email) and state/daily_done.json
+  contents: write   # commit docs/digest.json and state/daily_done.json
 
 concurrency:
   group: send-am-lich
@@ -30,9 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      # Without the Gmail secrets the Send step is skipped (with a warning)
-      # instead of failing the run every day.
-      HAS_GMAIL: ${{ secrets.GMAIL_ADDRESS != '' && secrets.GMAIL_APP_PASSWORD != '' && secrets.AM_LICH_RECIPIENT != '' }}
+      TIMEZONE: "Asia/Ho_Chi_Minh"
     steps:
       - uses: actions/checkout@v7
 
@@ -47,43 +43,27 @@ jobs:
         id: due
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            python -c "import botkit; botkit.github_output_daily_due(6)"
+            python -c "import botkit; botkit.github_output_daily_due(5)"
           else
             echo "due=true" >> "$GITHUB_OUTPUT"   # a manual run always runs
           fi
 
-      - name: Generate email
+      - name: Save today's lunar date and reminders for the morning summary
         if: steps.due.outputs.due == 'true'
         env:
           PYTHONUNBUFFERED: "1"
-          TIMEZONE: "Asia/Ho_Chi_Minh"
-          TEST_SEND: ${{ github.event_name == 'workflow_dispatch' && inputs.thu || 'false' }}
-          # Optional: add these as repository Variables to change them.
           DAYS_BEFORE: ${{ vars.DAYS_BEFORE }}
           MAJOR_DAYS_BEFORE: ${{ vars.MAJOR_DAYS_BEFORE }}
           INCLUDE_MOON: ${{ vars.INCLUDE_MOON }}
           MINOR_HOLIDAYS: ${{ vars.MINOR_HOLIDAYS }}
-        run: python am_lich_emailer.py generate
-
-      - name: Warn that the Gmail secrets are missing
-        if: steps.due.outputs.due == 'true' && env.HAS_GMAIL != 'true'
-        run: echo "::warning::GMAIL_ADDRESS / GMAIL_APP_PASSWORD / AM_LICH_RECIPIENT secrets are not set, so no email was sent. Add them in Settings -> Secrets and variables -> Actions."
-
-      - name: Send email
-        if: steps.due.outputs.due == 'true' && env.HAS_GMAIL == 'true'
-        env:
-          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          AM_LICH_RECIPIENT: ${{ secrets.AM_LICH_RECIPIENT }}
-          TIMEZONE: "Asia/Ho_Chi_Minh"
-        run: python am_lich_emailer.py send
+        run: python am_lich_emailer.py digest
 
       - name: Save state
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          for f in latest.json state/daily_done.json; do
+          for f in docs/digest.json state/daily_done.json; do
             [ -f "$f" ] && git add "$f"
           done
           if ! git diff --cached --quiet; then

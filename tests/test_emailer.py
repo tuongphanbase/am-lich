@@ -119,6 +119,17 @@ class Generate(InTempDir):
         with open(os.path.join("state", "daily_done.json")) as f:
             self.assertIn("date", json.load(f))
 
+    def test_digest_has_today_and_the_reminders(self):
+        with mock.patch.object(E, "today_vn", return_value=date(2027, 1, 21)), mock.patch("sys.stdout"):
+            E.cmd_digest()
+        with open(os.path.join("docs", "digest.json"), encoding="utf-8") as f:
+            saved = json.load(f)
+        lines = saved["blocks"][0]["lines"]
+        self.assertTrue(lines[0].startswith("Hôm nay "))
+        self.assertTrue(any(l.startswith("- Ngày mai") and "Rằm tháng Chạp" in l for l in lines), lines)
+        self.assertEqual(saved["link"][1], E.SITE_URL)
+        self.assertTrue(os.path.exists(os.path.join("state", "daily_done.json")))
+
     def test_send_without_draft_exits(self):
         env = {"GMAIL_ADDRESS": "a@example.com", "GMAIL_APP_PASSWORD": "x", "AM_LICH_RECIPIENT": "b@example.com"}
         with mock.patch.dict(os.environ, env), mock.patch("sys.stderr"):

@@ -1,6 +1,6 @@
 # Lịch âm dương
 
-Trang lịch âm dương Việt Nam và bot email nhắc trước rằm, mùng một, ngày lễ, ngày giỗ.
+Trang lịch âm dương Việt Nam và bot nhắc trước rằm, mùng một, ngày lễ, ngày giỗ (trong email tổng hợp buổi sáng).
 
 Trang: https://tuongphanbase.github.io/am-lich/
 
@@ -17,24 +17,20 @@ Không cần máy chủ hay mạng: lịch được tính ngay trong trình duy�
 
 Mã trang viết theo ES5 để chạy được trên trình duyệt cũ của Kindle.
 
-## Bot email
+## Bot nhắc lịch âm
 
-`.github/workflows/send-am-lich.yml` chạy mỗi sáng từ 6 giờ (giờ Việt Nam). Nếu sắp tới có
-rằm, mùng một, ngày nghỉ lễ, ngày lớn (Tết, Giỗ tổ, Trung thu, Vu Lan, ông Táo...) hoặc ngày
-giỗ trong `ngay-rieng.json`, bot gửi một email. Ngày không có gì thì không gửi.
+`.github/workflows/send-am-lich.yml` chạy mỗi sáng từ 5 giờ (giờ Việt Nam) và lưu vào
+`docs/digest.json`: hôm nay là ngày mấy âm lịch, và nếu sắp tới có rằm, mùng một, ngày nghỉ
+lễ, ngày lớn (Tết, Giỗ tổ, Trung thu, Vu Lan, ông Táo...) hoặc ngày giỗ trong `ngay-rieng.json`
+thì có lời nhắc.
+
+Từ 30/12/2026 bot không gửi email riêng nữa: email "Tổng hợp buổi sáng" của
+`tuongphanbase/emailer-dashboard` (từ 7:00) có mục "Lịch âm" đọc từ tệp này.
 
 Mặc định: báo trước 1 ngày cho mọi dịp, báo thêm trước 7 ngày cho ngày lớn và ngày giỗ.
-Khoảng 40 email một năm.
 
-### Cần thêm secrets
-
-Settings → Secrets and variables → Actions → New repository secret:
-
-- `GMAIL_ADDRESS`: địa chỉ Gmail gửi đi
-- `GMAIL_APP_PASSWORD`: mật khẩu ứng dụng của Gmail đó
-- `AM_LICH_RECIPIENT`: địa chỉ nhận (nhiều địa chỉ thì cách nhau bằng dấu phẩy)
-
-Chưa có secrets thì bot vẫn chạy nhưng bỏ qua bước gửi và để lại cảnh báo.
+Muốn gửi email riêng bằng tay thì chạy `python am_lich_emailer.py generate` rồi `send`, cần
+`GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` và `AM_LICH_RECIPIENT`.
 
 ### Tuỳ chọn (Repository variables)
 
@@ -63,7 +59,7 @@ Tháng thiếu thì ngày 30 tính vào ngày 29. Trang web có mục "Cho bot e
   cùng bảng mẫu `tests/fixtures/sample.json` (tạo bằng `node tools/make-fixture.js`), nên sửa
   thuật toán thì sửa cả hai và tạo lại bảng mẫu.
 - `botkit.py`: bản sao từ `tuongphanbase/emailer-dashboard`, đừng sửa ở đây. Sửa ở
-  emailer-dashboard rồi chạy `python tools/sync_botkit.py .. --add am-lich`.
+  emailer-dashboard rồi chạy `python tools/sync_botkit.py ..`.
 
 ```
 python -m unittest discover tests     # bot, am_lich.py, botkit

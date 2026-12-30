@@ -1,7 +1,11 @@
-"""Bot email lịch âm: mỗi sáng xem các ngày sắp tới, nếu sắp đến rằm, mùng một,
-ngày lễ hay ngày giỗ thì gửi một email nhắc.
+"""Bot lịch âm: mỗi sáng xem các ngày sắp tới, nếu sắp đến rằm, mùng một,
+ngày lễ hay ngày giỗ thì nhắc.
 
-    python am_lich_emailer.py generate   # soạn email vào thư mục email/
+Từ 30/12/2026 bot không gửi email riêng: lời nhắc vào docs/digest.json và
+email "Tổng hợp buổi sáng" của emailer-dashboard có mục "Lịch âm".
+
+    python am_lich_emailer.py digest     # lưu mục hôm nay vào docs/digest.json (workflow chạy lệnh này)
+    python am_lich_emailer.py generate   # soạn email riêng vào thư mục email/
     python am_lich_emailer.py send       # gửi qua Gmail (cần GMAIL_ADDRESS, GMAIL_APP_PASSWORD, AM_LICH_RECIPIENT)
     python am_lich_emailer.py preview    # preview.html / preview.txt, không gửi gì
 
@@ -224,6 +228,34 @@ def generate_test(today, cfg, personal, horizon=60):
     return None
 
 
+DIGEST_UPCOMING = 6  # dates in the "next 30 days" lines of the morning summary
+
+
+def digest_section(today, cfg, personal):
+    """Today's part of the morning summary email: today's lunar date, then
+    the reminders (as in the email) and the next few dates."""
+    lines = [f"Hôm nay {_solar_text(today)}, tức {am_lich.lunar_text(today)}."]
+    for offset, d, evs in reminders(today, cfg, personal):
+        names = ", ".join(e["name"] + (" (nghỉ lễ)" if e["off"] else "") for e in evs)
+        lines.append(f"- {_when(offset)} ({d.day}/{d.month}, {am_lich.lunar_text(d)}): {names}")
+    upcoming = upcoming_list(today, cfg, personal)[:DIGEST_UPCOMING]
+    blocks = [{"type": "lines", "lines": lines}]
+    if upcoming:
+        blocks.append({"type": "lines", "heading": f"{LOOKAHEAD} ngày tới",
+                       "lines": [f"{d.day}/{d.month}: " + ", ".join(e["name"] for e in evs) for d, evs in upcoming]})
+    text = [line.removeprefix("- ") for b in blocks for line in b["lines"]]
+    return {"blocks": blocks, "text": text, "link": ("Xem lịch âm dương", SITE_URL)}
+
+
+def cmd_digest():
+    today = today_vn()
+    part = digest_section(today, settings(), load_personal())
+    botkit.save_digest(blocks=part["blocks"], text=part["text"], link=part["link"])
+    botkit.mark_daily_done()
+    print(f"Saved {botkit.DIGEST_FILE} for {today}: {part['text'][0]}")
+    return part
+
+
 def cmd_generate():
     today = today_vn()
     cfg = settings()
@@ -277,9 +309,9 @@ def cmd_preview():
 
 
 def main():
-    commands = {"generate": cmd_generate, "send": cmd_send, "preview": cmd_preview}
+    commands = {"digest": cmd_digest, "generate": cmd_generate, "send": cmd_send, "preview": cmd_preview}
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
-        print("Usage: python am_lich_emailer.py [generate|send|preview]", file=sys.stderr)
+        print("Usage: python am_lich_emailer.py [digest|generate|send|preview]", file=sys.stderr)
         sys.exit(2)
     commands[sys.argv[1]]()
 
